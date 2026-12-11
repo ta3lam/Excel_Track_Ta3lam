@@ -3,6 +3,7 @@ import { Sidebar } from './components/Sidebar';
 import { LessonContent } from './components/LessonContent';
 import { LessonPane } from './components/LessonPane';
 import { WelcomeScreen } from './components/WelcomeScreen';
+import { CtaCard } from './components/CtaCard';
 import { allLessons, LEVEL_GROUPS } from './data/lessons';
 import { useProgress } from './hooks/useProgress';
 import { useAppContext } from './contexts/AppContext';
@@ -72,6 +73,17 @@ export default function App() {
     url.searchParams.set('lesson', String(currentLessonId));
     window.history.replaceState(null, '', url);
   }, [currentLessonId, showWelcome]);
+
+  // Each lesson gets its own title and description (shared links, browser tabs, search engines).
+  useEffect(() => {
+    if (showWelcome || !currentLesson) return;
+    const isEn = lang === 'en';
+    const title = (isEn && currentLesson.titleEn) ? currentLesson.titleEn : currentLesson.title;
+    const desc = (isEn && currentLesson.descriptionEn) ? currentLesson.descriptionEn : currentLesson.description;
+    document.title = isEn ? `${title} | Excel for Data Analysis · Ta3laM` : `${title} | تعلّم Excel لتحليل البيانات`;
+    document.querySelector('meta[name="description"]')?.setAttribute('content', desc);
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', `https://excel.ta3lam.uk/?lesson=${currentLesson.id}`);
+  }, [currentLesson, lang, showWelcome]);
 
   const goNext = useCallback(() => {
     if (currentIndex < allLessons.length - 1)
@@ -233,6 +245,7 @@ export default function App() {
           <div className={`flex-1 min-w-0 overflow-y-auto p-4 lg:p-6 ${mobileTab === 'content' ? 'block' : 'hidden'} lg:block`}>
             <div className="max-w-2xl mx-auto animate-fadeIn" key={currentLesson.id}>
               <LessonContent lesson={currentLesson} />
+              <CtaCard location="lesson_end" />
             </div>
           </div>
 

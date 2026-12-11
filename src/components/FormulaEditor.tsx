@@ -78,8 +78,8 @@ export function FormulaEditor({ sheet, initialFormula = '', onResult }: FormulaE
           </svg>
           {t.referenceData}
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs" dir="ltr">
+        <div className="overflow-x-auto" dir="ltr">
+          <table className="w-full text-xs whitespace-nowrap" dir="ltr">
             <thead>
               <tr className="bg-gray-50 dark:bg-gray-800/80">
                 <th className="w-8 px-2 py-1.5 text-center text-gray-400 border-b border-r border-gray-200 dark:border-gray-700 font-normal">#</th>
@@ -111,7 +111,7 @@ export function FormulaEditor({ sheet, initialFormula = '', onResult }: FormulaE
                     }`}>
                       {displayCell(cell)}
                       {isStoredAsText(cell) && (
-                        <span className="ms-1 text-[10px] text-amber-500" title="Stored as text">T</span>
+                        <span className="ms-1 px-1 rounded bg-amber-500/15 text-[9px] text-amber-500 font-sans align-middle" title={lang === 'en' ? 'Stored as text, not a real number or date' : 'متخزّن كنص، مش رقم أو تاريخ حقيقي'}>{lang === 'en' ? 'text' : 'نص'}</span>
                       )}
                     </td>
                   ))}
