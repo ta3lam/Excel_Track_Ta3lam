@@ -88,7 +88,7 @@ export const translations: Record<Lang, Translations> = {
     exercises: 'التمارين',
 
     sidebarTitle: 'إتقان تحليل البيانات',
-    sidebarSub: 'Excel Mastery',
+    sidebarSub: 'Excel من تعلّم',
     progressLabel: (c, t) => `${c} / ${t} درس`,
     searchPlaceholder: 'ابحث عن درس...',
     resetProgress: 'إعادة تعيين التقدم',
@@ -162,7 +162,7 @@ export const translations: Record<Lang, Translations> = {
     exercises: 'Exercises',
 
     sidebarTitle: 'Data Analysis Mastery',
-    sidebarSub: 'Excel Mastery',
+    sidebarSub: 'Excel by Ta3laM',
     progressLabel: (c, t) => `${c} / ${t} lessons`,
     searchPlaceholder: 'Search lessons...',
     resetProgress: 'Reset Progress',
@@ -210,7 +210,7 @@ export const translations: Record<Lang, Translations> = {
     errNULL: 'The two specified ranges do not intersect',
 
     welcomeTitle: 'Excel Data Analysis Mastery',
-    welcomeSubtitle: 'Your complete journey from zero to pro in data analysis — 100% Arabic interactive content',
+    welcomeSubtitle: 'Your complete journey from zero to pro in data analysis — interactive lessons in Arabic and English',
     statLessons: 'interactive lessons',
     statLevels: 'levels',
     statExercises: 'exercises',

@@ -1,10 +1,27 @@
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Lesson } from '../types';
-import { ReactNode, useState, useCallback } from 'react';
+import { ReactNode, ReactElement, isValidElement, useState, useCallback } from 'react';
 import { LEVEL_GROUPS, LEVEL_COLORS } from '../data/lessons';
 import { useAppContext } from '../contexts/AppContext';
 import { renderBidi } from '../utils/bidi';
+
+// Arabic phrases inside a left-to-right code block (e.g. =LEFT("مرحبا بالجميع", 5)) are isolated,
+// so the bidi algorithm does not pull the commas, digits and brackets around them out of order.
+const ARABIC_RUN = /[\u0600-\u06FF](?:[\u0600-\u06FF \t\d]*[\u0600-\u06FF])?/g;
+function isolateArabic(text: string): ReactNode {
+  const out: ReactNode[] = [];
+  let last = 0;
+  for (const m of text.matchAll(ARABIC_RUN)) {
+    const start = m.index ?? 0;
+    if (start > last) out.push(text.slice(last, start));
+    out.push(<bdi key={start} dir="rtl">{m[0]}</bdi>);
+    last = start + m[0].length;
+  }
+  if (out.length === 0) return text;
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+}
 
 function CodeBlock({ code, lang }: { code: string; lang?: string }) {
   const { t } = useAppContext();
@@ -21,7 +38,7 @@ function CodeBlock({ code, lang }: { code: string; lang?: string }) {
     lang === 'm'     ? 'M Language' :
     lang === 'vba'   ? 'VBA' :
     lang === 'excel' ? 'Excel' :
-    lang?.toUpperCase() || 'CODE';
+    lang?.toUpperCase() || '';
 
   return (
     <div className="my-3 rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700 relative group" dir="ltr">
@@ -34,8 +51,8 @@ function CodeBlock({ code, lang }: { code: string; lang?: string }) {
           {copied ? t.copied : t.copy}
         </button>
       </div>
-      <pre className="bg-gray-900 p-4 overflow-x-auto text-sm">
-        <code className="text-gray-100 font-mono text-xs leading-relaxed">{code.trim()}</code>
+      <pre className="bg-gray-900 p-4 overflow-x-auto text-sm text-left" dir="ltr" style={{ unicodeBidi: 'isolate' }}>
+        <code className="block text-gray-100 font-mono text-xs leading-relaxed whitespace-pre">{isolateArabic(code.replace(/^\n+|\s+$/g, ''))}</code>
       </pre>
     </div>
   );
@@ -106,7 +123,7 @@ export function LessonContent({ lesson }: LessonContentProps) {
             h2: ({ children }: { children?: ReactNode }) => (
               <h2 className="text-base font-bold text-gray-900 dark:text-white mt-6 mb-3 flex items-center gap-2 first:mt-0">
                 <span className="w-1 h-4 bg-emerald-500 rounded-full flex-shrink-0" />
-                {bidi(children)}
+                <span>{bidi(children)}</span>
               </h2>
             ),
             h3: ({ children }: { children?: ReactNode }) => (
@@ -115,16 +132,20 @@ export function LessonContent({ lesson }: LessonContentProps) {
             p: ({ children }: { children?: ReactNode }) => (
               <p className="text-gray-600 dark:text-gray-300 text-sm leading-relaxed mb-3">{bidi(children)}</p>
             ),
-            code: ({ className, children }: { className?: string; children?: ReactNode }) => {
-              const match = /language-(\w+)/.exec(className || '');
-              if (match) return <CodeBlock code={String(children ?? '')} lang={match[1]} />;
+            // Inline `code` only. Fenced blocks (with or without a language) are handled by `pre`.
+            code: ({ children }: { children?: ReactNode }) => {
               return (
                 <code className="bg-gray-200 dark:bg-gray-700 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.5 rounded text-xs font-mono" dir="ltr">
                   {children}
                 </code>
               );
             },
-            pre: ({ children }: { children?: ReactNode }) => <>{children}</>,
+            pre: ({ children }: { children?: ReactNode }) => {
+              const child = (Array.isArray(children) ? children[0] : children) as ReactElement<{ className?: string; children?: ReactNode }>;
+              if (!isValidElement(child)) return <>{children}</>;
+              const match = /language-(\w+)/.exec(child.props.className || '');
+              return <CodeBlock code={String(child.props.children ?? '')} lang={match?.[1]} />;
+            },
             ul: ({ children }: { children?: ReactNode }) => (
               <ul className="list-disc list-outside me-5 space-y-1.5 text-gray-600 dark:text-gray-300 text-sm mb-3">{children}</ul>
             ),
