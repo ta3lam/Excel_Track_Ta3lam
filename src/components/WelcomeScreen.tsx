@@ -1,6 +1,7 @@
 import { allLessons, LEVEL_GROUPS, LEVEL_COLORS } from '../data/lessons';
 import { useAppContext } from '../contexts/AppContext';
 import logo from '../assets/logo.png';
+import { CtaCard } from './CtaCard';
 
 interface WelcomeScreenProps {
   onStart: () => void;
@@ -133,6 +134,7 @@ export function WelcomeScreen({ onStart }: WelcomeScreenProps) {
         </div>
 
         <p className="text-center text-xs text-gray-400 mt-6">{t.saveNote}</p>
+        <CtaCard location="home" />
       </div>
     </div>
   );
